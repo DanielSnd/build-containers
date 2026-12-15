@@ -10,4 +10,13 @@ RUN dnf -y install --setopt=install_weak_deps=False \
     rm -f ${LLVM_MINGW_NAME}.tar.xz && \
     mv -f ${LLVM_MINGW_NAME} /root/llvm-mingw
 
+# cmake and uasm for the sentry module (sentry-native/crashpad built through CMake with MinGW).
+RUN dnf -y install --setopt=install_weak_deps=False cmake gcc && \
+    cd /tmp && \
+    curl -L https://github.com/Terraspace/UASM/archive/refs/heads/v2.57.tar.gz | tar xz && \
+    cd UASM-2.57 && \
+    make -f Makefile-Linux-GCC-64.mak CC="gcc -std=gnu17 -fcommon -Wno-error=incompatible-pointer-types -Wno-error=int-conversion -Wno-error=implicit-function-declaration" && \
+    install -m 755 GccUnixR/uasm /usr/local/bin/uasm && \
+    cd /tmp && rm -rf UASM-2.57
+
 CMD /bin/bash

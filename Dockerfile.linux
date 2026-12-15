@@ -32,4 +32,18 @@ RUN dnf install -y wayland-devel && \
     cd arm-godot-linux-gnueabihf_sdk-buildroot && \
     ./relocate-sdk.sh
 
+# libcurl in the x86_64 sysroot for the sentry module (crashpad). Link-only, no TLS: players' machines use their own libcurl.so.4.
+RUN export CURL_VERSION=8.5.0 && \
+    export PATH=$GODOT_SDK_LINUX_X86_64/bin:$PATH && \
+    cd /tmp && \
+    curl -LO https://curl.se/download/curl-${CURL_VERSION}.tar.xz && \
+    tar xf curl-${CURL_VERSION}.tar.xz && \
+    cd curl-${CURL_VERSION} && \
+    ./configure --host=x86_64-godot-linux-gnu --prefix=/usr --enable-shared --disable-static \
+      --without-ssl --without-libpsl --without-zlib --without-brotli --without-zstd \
+      --without-nghttp2 --without-libidn2 --disable-ldap --disable-manual --disable-docs && \
+    make -j$(nproc) && \
+    make install DESTDIR=$GODOT_SDK_LINUX_X86_64/x86_64-godot-linux-gnu/sysroot && \
+    cd /tmp && rm -rf curl-${CURL_VERSION} curl-${CURL_VERSION}.tar.xz
+
 CMD /bin/bash
